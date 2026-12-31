@@ -41,6 +41,13 @@ class TestArraysArrayFunctions(CalculatorTestCase):
         { 'test': r"sort([4, 2, 3, 1])", 'expected': [Number('1'), Number('2'), Number('3'), Number('4')] },
         { 'test': r"sort([4 cm, 2 meters, 3 feet])", 'expected': [(Number('4'), 'centimeters'), (Number('3'), 'feet'), (Number('2'), 'meters')] },
         { 'test': r"sort(5, 2, 3, 1, 4)", 'expected': [Number('1'), Number('2'), Number('3'), Number('4'), Number('5')] },
+        { 'test': r"sortby(['edward', 'tom', 'richard', 'amy'], { length(PARAM1) > length(PARAM2) })",
+          'expected': ['tom', 'amy', 'edward', 'richard'] },
+        { 'test': r"sortby([2, 1, 3], { PARAM2 - PARAM1 })", 'expected': [Number('3'), Number('2'), Number('1')] },
+        { 'test': r"sortby([[1, 2], [3]], { count(PARAM1) > count(PARAM2) })",
+          'expected': [[Number('3')], [Number('1'), Number('2')]] },
+        { 'test': r"sortby([1, 2], 0)", 'expected_exception': { 'exception': ExecutionException } },
+        { 'test': r"sortby([1, 2], { 'invalid' })", 'expected_exception': { 'exception': ExecutionException } },
     ]
 
     def category(self):
