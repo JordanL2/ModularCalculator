@@ -1,10 +1,13 @@
 #!/usr/bin/python3
 
+from functools import cmp_to_key
+
 from modularcalculator.objects.items import *
 from modularcalculator.objects.exceptions import *
 from modularcalculator.objects.number import *
 from modularcalculator.features.feature import Feature
 from modularcalculator.features.structure.functions import *
+from modularcalculator.features.structure.inlinefunctions import InlineFunctionsPointerHandler
 
 
 class ArrayFunctionsFeature(Feature):
@@ -78,6 +81,17 @@ class ArrayFunctionsFeature(Feature):
             1,
             'array[number]')
 
+        if 'structure.inlinefunctions' in calculator.features_to_install:
+            calculator.funcs['sortby'] = FunctionDefinition(
+                'Arrays',
+                'sortby',
+                'Sort an array placing PARAM2 first when criteria returns true or a positive number',
+                ['array', 'criteria'],
+                ArrayFunctionsFeature.func_array_sortby,
+                2,
+                2)
+            calculator.funcs['sortby'].add_value_restriction(0, 0, ['array'])
+
         calculator.funcs['reverse'] = FunctionDefinition(
             'Arrays',
             'reverse',
@@ -119,6 +133,24 @@ class ArrayFunctionsFeature(Feature):
         res =  OperationResult(sorted_array)
         res.set_unit(None)
         return res
+
+    def func_array_sortby(self, vals, units, refs, flags):
+        array, criteria = vals
+        if not InlineFunctionsPointerHandler.should_handle(criteria):
+            raise CalculatorException("sortby criteria must be an inline function")
+
+        def compare(left, right):
+            # sorted tests left < right, so ask whether left should precede right.
+            result = InlineFunctionsPointerHandler.do_function(
+                criteria, self, [right.value, left.value], [right.unit, left.unit],
+                [right.ref, left.ref], flags).value
+            if isinstance(result, bool):
+                return -int(result)
+            if self.validate_number(result):
+                return -self.number(result).to_decimal()
+            raise CalculatorException("sortby criteria must return a boolean or number")
+
+        return OperationResult(sorted(array, key=cmp_to_key(compare)))
 
     def func_array_reverse(self, vals, units, refs, flags):
         reversed_array = vals[0].copy()
